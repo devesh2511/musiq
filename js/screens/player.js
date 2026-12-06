@@ -14,15 +14,20 @@ import * as icons from '../components/icons.js';
 
 export const name = 'player';
 
-const HINT_KEY = 'musiq:disc-hint';
-// Show the "spin the record" hint once per session.
-function takeHint() {
+// One-time hints, once per session each: first "tap the cover", then "spin the record".
+const POSTER_HINT = 'musiq:poster-hint';
+const DISC_HINT = 'musiq:disc-hint';
+function takeHint(key) {
   try {
-    if (sessionStorage.getItem(HINT_KEY)) return false;
-    sessionStorage.setItem(HINT_KEY, '1');
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, '1');
   } catch { /* private mode: show it */ }
   return true;
 }
+const hintEl = text => h('div', { class: 'disc-hint', 'aria-hidden': 'true' },
+  h('span', { class: 'disc-hint-arrow', html: icons.curvedArrow }), text);
+
+const HIRES = 200;   // px: covers at least this wide fill the poster; smaller ones get the framed treatment
 
 export function render([id]) {
   const song = getSong(id);
@@ -36,18 +41,15 @@ export function render([id]) {
   const share = h('button', { type: 'button', class: 'icon-btn share-btn', 'aria-label': 'Share song', html: icons.share });
   onTap(share, () => openShareSheet({ context: song }), { flash: false });
 
-  const cover = song.coverQuality === 'large'
-    ? h('div', { class: 'ticket-cover ticket-cover--sleeve' },
-        h('div', { class: 'disc-reveal', 'aria-hidden': 'true', html: vinylSVG({ label: song.cover, size: 300 }) }),
-        h('img', { class: 'cover-img', src: song.cover, alt: `${song.title} cover art`, draggable: 'false' }))
-    : h('div', { class: 'ticket-cover' },
-        h('div', { class: 'vinyl-label', role: 'img', 'aria-label': `${song.title} cover on a record`, html: vinylSVG({ label: song.cover, size: 301 }) }));
+  // Every song rests on its poster; a tap turns it into the record (and back).
+  const poster = h('button', { type: 'button', class: 'cover-face cover-face--poster', 'aria-pressed': 'false', 'aria-label': 'Show record' },
+    h('img', { class: 'poster-blur', src: song.cover, alt: '', 'aria-hidden': 'true', draggable: 'false' }),
+    h('img', { class: 'cover-img', src: song.cover, alt: `${song.title} cover art`, draggable: 'false' }));
+  const record = h('div', { class: 'cover-face cover-face--record' },
+    h('div', { class: 'vinyl-label', role: 'button', tabindex: '-1', 'aria-label': 'Show poster', html: vinylSVG({ label: song.cover, size: 301 }) }));
+  const cover = h('div', { class: `ticket-cover${song.coverQuality === 'large' ? ' is-hires' : ''}` }, poster, record);
 
-  if (takeHint()) {
-    cover.append(h('div', { class: 'disc-hint', 'aria-hidden': 'true' },
-      h('span', { class: 'disc-hint-arrow', html: icons.curvedArrow }),
-      'Spin the record to skip ahead'));
-  }
+  if (takeHint(POSTER_HINT)) cover.append(hintEl('Tap the cover to spin the record'));
 
   const pencil = h('button', { type: 'button', class: 'icon-btn pencil-btn', 'aria-label': 'Edit cover art', html: icons.pencil });
   onTap(pencil, () => {
@@ -185,22 +187,44 @@ export function enter(el) {
   };
   tick();
 
-  // Turn the record to move through the song.
-  // Large covers: the record slides out from behind the cover while you drag.
+  // Poster <-> record. Each song starts on the poster.
   const coverBox = el.querySelector('.ticket-cover');
+  const posterBtn = coverBox.querySelector('.cover-face--poster');
+  const art = posterBtn.querySelector('.cover-img');
+  const label = el.querySelector('.vinyl-label');
+  const fitArt = () => {
+    if (!art.naturalWidth) return;
+    coverBox.classList.toggle('is-hires', art.naturalWidth >= HIRES);
+    coverBox.style.setProperty('--nat', `${art.naturalWidth}px`);
+  };
+  art.complete ? fitArt() : art.addEventListener('load', fitArt, { once: true });
+
   const dropHint = () => el.querySelector('.disc-hint')?.remove();
-  const hintTimer = setTimeout(dropHint, 4800);   // after its fade-out (CSS), or straight away under reduced motion
-  const detachScrub = song.coverQuality === 'large'
-    ? attachDiscScrub({
-        screen: el, surface: coverBox, rotor: el.querySelector('.disc-reveal'),
-        mode: 'slide', duration: song.duration, songId: id,
-        onGrab: () => { coverBox.classList.add('is-disc-out'); dropHint(); },
-        onRelease: () => coverBox.classList.remove('is-disc-out'),
-      })
-    : attachDiscScrub({
-        screen: el, surface: el.querySelector('.vinyl-label'), rotor: el.querySelector('.vinyl-label'),
-        mode: 'angle', duration: song.duration, songId: id, onGrab: dropHint,
-      });
+  let hintTimer = setTimeout(dropHint, 4800);   // the poster hint fades by itself too
+  const setRecord = on => {
+    coverBox.classList.toggle('is-record', on);
+    posterBtn.setAttribute('aria-pressed', String(on));
+    label.tabIndex = on ? 0 : -1;
+    (on ? label : posterBtn).focus({ preventScroll: true });
+    if (!on) return;
+    dropHint();
+    if (takeHint(DISC_HINT)) {
+      coverBox.append(hintEl('Spin the record to skip ahead'));
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(dropHint, 4800);   // after its fade-out (CSS), or straight away under reduced motion
+    }
+  };
+  onTap(posterBtn, () => setRecord(true), { flash: false });
+  label.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRecord(false); }
+  });
+
+  // Turn the record to move through the song; a tap on it goes back to the poster.
+  const detachScrub = attachDiscScrub({
+    screen: el, surface: label, rotor: label,
+    duration: song.duration, songId: id,
+    onGrab: dropHint, onTap: () => setRecord(false),
+  });
   el._cleanup = () => { cancelAnimationFrame(raf); unsub(); ro.disconnect(); detachScrub(); clearTimeout(hintTimer); };
 
   if (REDUCED || !window.gsap) return;

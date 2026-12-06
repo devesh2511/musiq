@@ -1,5 +1,5 @@
 // Record-scrub geometry. Degrees, clockwise positive, 0° at 12 o'clock (same as the genre wheel).
-// Turning the record clockwise (or dragging right) moves the song forward.
+// Turning the record clockwise moves the song forward.
 export const SECONDS_PER_TURN = 30;
 
 export const angleAt = (x, y, cx, cy) => (Math.atan2(x - cx, -(y - cy)) * 180) / Math.PI;
@@ -12,10 +12,11 @@ export function angleDelta(from, to) {
   return d;
 }
 
-// A horizontal drag along the record's edge, as an angle.
-export const slideToDeg = (dx, radius) => (dx / radius) * (180 / Math.PI);
-
 export const degToSec = deg => (deg / 360) * SECONDS_PER_TURN;
 
 // Stop one second short of the end so a scrub never triggers auto-advance.
 export const clampTime = (sec, duration) => Math.min(Math.max(0, sec), Math.max(0, duration - 1));
+
+// Artist page: one and a half turns of the record reveals the whole artist card.
+export const REVEAL_DEG = 540;
+export const revealProgress = (deg, total = REVEAL_DEG) => Math.min(1, Math.max(0, deg / total));

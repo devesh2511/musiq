@@ -28,7 +28,17 @@ test('artist bio storyboard plays without errors', async ({ page }) => {
   await page.goto('/#artist/dizlaw');
   await page.waitForTimeout(800);
   await page.locator('.artist-photo').click();
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(1200);
+  // Spin the record (right half, clockwise strokes) until the card is fully revealed.
+  const b = await page.locator('.vinyl-disc').boundingBox();
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width / 2 * 0.75;
+  const at = d => [cx + r * Math.sin(d * Math.PI / 180), cy - r * Math.cos(d * Math.PI / 180)];
+  for (let stroke = 0; stroke < 4; stroke++) {
+    await page.mouse.move(...at(20)); await page.mouse.down();
+    for (let d = 30; d <= 160; d += 10) await page.mouse.move(...at(d));
+    await page.mouse.up();
+  }
+  await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/motion-bio.png' });
   await expect(page.locator('.city-stamp')).toBeVisible();
   await page.locator('.back-btn.chevron').click();
@@ -93,6 +103,8 @@ test('record stops spinning under a held finger while playing', async ({ page })
   await page.goto('/#player/maushi');
   await page.waitForTimeout(1200);
   await page.locator('.play-btn').click();
+  await page.locator('.cover-face--poster').click();
+  await page.waitForTimeout(500);
   const b = await page.locator('.vinyl-label').boundingBox();
   const cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width * 0.4;
   await page.mouse.move(cx, cy - r);

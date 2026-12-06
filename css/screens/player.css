@@ -51,39 +51,52 @@
   display: grid; place-items: center;
   position: relative;
 }
-.cover-img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .8); }
-
-/* Large covers: a record sits hidden behind the cover, like a sleeve. Dragging the
-   cover slides it out (cover left, record right); letting go tucks it back in. */
-.ticket-cover--sleeve {
-  position: relative;
-  touch-action: none; user-select: none; -webkit-user-select: none;
-  cursor: grab;
-}
-.ticket-cover--sleeve .cover-img {
-  position: relative; z-index: 1;
-  -webkit-user-drag: none;
-  transition: transform .42s var(--ease-out), box-shadow .42s;
-}
-.disc-reveal {
+/* Two faces in one square: the poster (resting) and the record. A tap flips between them. */
+.cover-face {
   position: absolute; inset: 0;
-  opacity: 0;
-  transition: transform .42s var(--ease-out), opacity .25s;
+  display: grid; place-items: center;
+  transition: transform .38s var(--ease-out), opacity .24s, visibility 0s;
 }
-.disc-reveal .vinyl-svg {
-  width: 100%; height: 100%;
-  transform: rotate(var(--scrub-r, 0deg));
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .65));
+.cover-face--poster {
+  padding: 0; border-radius: 0;
+  overflow: hidden;
+  background: #1a0000;
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .8);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.ticket-cover--sleeve.is-disc-out { cursor: grabbing; }
-.ticket-cover--sleeve.is-disc-out .cover-img {
-  transform: translateX(-13%) scale(.8);
-  box-shadow: 18px 18px 36px -12px rgba(0, 0, 0, .85);
+.cover-face--poster:active { transform: scale(.975); }
+.cover-face--poster img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+.cover-face--record { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.82) rotate(-50deg); transition-delay: 0s, 0s, .38s; }
+.ticket-cover.is-record .cover-face--poster { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(.88) rotateY(70deg); transition-delay: 0s, 0s, .38s; }
+.ticket-cover.is-record .cover-face--record { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
+
+/* Hi-res art fills the poster. */
+.ticket-cover.is-hires .cover-img { width: 100%; height: 100%; object-fit: cover; }
+.ticket-cover.is-hires .poster-blur { display: none; }
+
+/* Small art (the 50px list covers): never stretched. The art sits sharp in the middle
+   of a blurred, enlarged copy of itself, inside a gold beaded frame like Neelay's sleeve. */
+.poster-blur {
+  position: absolute; inset: -12%;
+  width: 124%; height: 124%; object-fit: cover;
+  filter: blur(18px) saturate(1.35) brightness(.62);
 }
-.ticket-cover--sleeve.is-disc-out .disc-reveal { opacity: 1; transform: translateX(13%) scale(.8); }
+.ticket-cover:not(.is-hires) .cover-face--poster::after {
+  content: ''; position: absolute; inset: 12px; z-index: 1;
+  border: 1.5px solid rgba(232, 196, 104, .9);
+  outline: 3px dotted rgba(232, 196, 104, .6); outline-offset: 4px;
+  pointer-events: none;
+}
+.ticket-cover:not(.is-hires) .cover-img {
+  position: relative; z-index: 2;
+  width: min(46%, calc(var(--nat, 53px) * 2.4)); aspect-ratio: 1; height: auto;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px #e8c468, 0 18px 30px -8px rgba(0, 0, 0, .85);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .ticket-cover--sleeve .cover-img, .disc-reveal { transition: opacity .2s; }
+  .cover-face, .ticket-cover.is-record .cover-face--poster, .cover-face--record { transform: none; }
 }
 .vinyl-label {
   width: 100%; height: 100%;

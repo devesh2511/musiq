@@ -9,6 +9,8 @@ import { songRow } from '../components/song-row.js';
 import { backButton } from '../components/back-button.js';
 import { openShareSheet } from '../components/share-sheet.js';
 import { vinylSVG } from '../components/vinyl.js';
+import { attachSpin } from '../components/spin-drag.js';
+import { REVEAL_DEG, revealProgress } from '../lib/disc-math.js';
 import * as icons from '../components/icons.js';
 
 export const name = 'artist';
@@ -47,7 +49,7 @@ export function render([id]) {
   const chevron = backButton({ variant: 'chevron', label: 'Close bio', onBack: () => closeOverlay() });
   chevron.hidden = true;
 
-  return h('section', { class: 'screen screen-artist', dataset: { screen: 'artist' } },
+  return h('section', { class: 'screen screen-artist', dataset: { screen: 'artist', reveal: '0' } },
     h('div', { class: 'bio-bg bio-bg--flat', 'aria-hidden': 'true' }),
     h('div', { class: 'bio-bg bio-bg--grad', 'aria-hidden': 'true' }),
     h('div', { class: 'artist-corner' }, backMint, chevron),
@@ -57,6 +59,7 @@ export function render([id]) {
       h('div', { class: 'vinyl', 'aria-hidden': 'true' },
         h('div', { class: 'vinyl-disc', html: vinylSVG({ size: 184 }) }),
         h('span', { class: 'vinyl-arrow', html: icons.curvedArrow })),
+      h('span', { class: 'spin-hint', 'aria-hidden': 'true' }, 'Spin the record'),
       photo,
       h('div', { class: 'bio-panel' }, bioParagraph(a.bio)),
     ),
@@ -74,57 +77,113 @@ export function render([id]) {
   );
 }
 
+const SPIN_AT = 1.05;      // s into the bio timeline: the record has rolled in and waits for a finger
+const AUTO_COMPLETE = 0.85;
+
 export function enter(el) {
   const q = s => el.querySelector(s);
   const backMint = q('.back-btn--mint');
   const chevron = q('.back-btn.chevron');
   const vinylDisc = q('.vinyl-disc');
-  let spin = null;
+  let idle = null;          // the record's idle spin, once the card is fully revealed
+  let intro = null;         // the tween that plays the timeline up to the record's arrival
   let open = false;
+  let done = false;
+  let deg = 0, rot = 0, stage = 0;
 
   const setControls = bio => { backMint.hidden = bio; chevron.hidden = !bio; };
+  const setReveal = p => { el.dataset.reveal = String(Math.round(p * 100)); };
 
   gsap.set([q('.vinyl'), q('.bio-panel'), q('.city-stamp-wrap'), q('.bio-bg--flat'), q('.bio-bg--grad')], { autoAlpha: 0 });
 
+  const reset = () => {
+    idle?.kill(); idle = null;
+    deg = 0; rot = 0; stage = 0; done = false;
+    gsap.set(vinylDisc, { rotation: 0 });
+    setReveal(0);
+    el.classList.remove('is-spin-ready');
+  };
+
+  // Storyboard from the Figma frames (Artist discovery 6–9). Up to SPIN_AT it plays by itself;
+  // from 'spin' to 'revealed' it follows the record under the finger; the stamp is the payoff.
   const tl = gsap.timeline({
     paused: true,
-    onReverseComplete: () => {
-      el.classList.remove('is-bio');
-      spin?.kill(); spin = null;
-      gsap.set(vinylDisc, { rotation: 0 });
-    },
+    onReverseComplete: () => { el.classList.remove('is-bio'); reset(); },
   });
   tl.to([q('.profile-rest'), q('.hint')], { autoAlpha: 0, duration: .3, ease: 'power2.in' })
     .to(q('.photo-wrap'), { x: -38, duration: .55, ease: 'power3.inOut' }, .15)
     .fromTo(q('.vinyl'), { autoAlpha: 0, x: -92 }, { autoAlpha: 1, x: 0, duration: .6, ease: 'back.out(1.4)' }, .45)       // frame 6
-    .to(q('.bio-bg--flat'), { autoAlpha: 1, duration: .35, ease: 'power1.out' }, 1.0)                                       // frame 7
-    .to(q('.bio-bg--grad'), { autoAlpha: 1, duration: .45, ease: 'power1.inOut' }, 1.35)                                    // frame 8
-    .fromTo(q('.bio-panel'), { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: .6, ease: 'expo.out' }, 1.4)
-    .fromTo(q('.bio-text'), { clipPath: 'inset(0 0 100% 0)', y: 8 }, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 1.1, ease: 'power2.out' }, 1.75) // frame 9
+    .addLabel('spin', SPIN_AT)
+    .to(q('.bio-bg--flat'), { autoAlpha: 1, duration: .35, ease: 'none' }, 'spin')                                         // frame 7
+    .to(q('.bio-bg--grad'), { autoAlpha: 1, duration: .45, ease: 'none' }, 'spin+=.35')                                    // frame 8
+    .fromTo(q('.bio-panel'), { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: .6, ease: 'power2.out' }, 'spin+=.4')
+    .fromTo(q('.bio-text'), { clipPath: 'inset(0 0 100% 0)', y: 8 }, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 1.1, ease: 'none' }, 'spin+=.75') // frame 9
+    .addLabel('revealed')
     .fromTo(q('.city-stamp-wrap'), { autoAlpha: 0, scale: 2.4, rotation: -60 },
-      { autoAlpha: 1, scale: 1, rotation: 0, duration: .5, ease: 'back.out(2.2)', onComplete: () => open && haptic(20) }, 2.3);
+      { autoAlpha: 1, scale: 1, rotation: 0, duration: .5, ease: 'back.out(2.2)', onComplete: () => open && haptic(20) }, 'revealed');
+  const REVEALED = tl.labels.revealed;
+  const STAGES = [0, .35, .4, .75].map(t => SPIN_AT + t);   // flat, gradient, card, text: a tick as each begins
+
+  const complete = () => {
+    if (!open || done) return;
+    done = true;
+    setReveal(1);
+    el.classList.remove('is-spin-ready');
+    intro?.kill();
+    if (REDUCED) { tl.progress(1); return; }
+    tl.timeScale(1).play();
+    idle = gsap.to(vinylDisc, { rotation: '+=360', duration: 3.2, ease: 'none', repeat: -1 });
+  };
+
+  const turn = d => {
+    if (!open || done) return;
+    deg = REVEAL_DEG * revealProgress(deg + d);   // clamped: spinning back past the start stores nothing
+    rot += d;
+    gsap.set(vinylDisc, { rotation: rot });
+    const p = revealProgress(deg);
+    const t = SPIN_AT + p * (REVEALED - SPIN_AT);
+    const now = STAGES.filter(s => t > s).length;
+    if (now > stage) { np.getEngine().tick(); haptic(5); }
+    stage = now;
+    tl.time(t);
+    setReveal(p);
+    if (d !== 0) el.classList.remove('is-spin-ready');
+    if (p >= AUTO_COMPLETE) complete();
+  };
+
+  const detachSpin = attachSpin({
+    surface: q('.vinyl'), rotor: vinylDisc,
+    onGrab: () => {
+      // A fast finger never fights the intro: jump to where the record waits.
+      if (intro?.isActive()) { intro.kill(); tl.time(SPIN_AT); }
+    },
+    onTurn: turn,
+  });
 
   const openBio = () => {
-    if (open) return;
+    if (open) { complete(); return; }      // tapping the photo again (or Enter) finishes the reveal
     open = true;
+    reset();
     el.scrollTo({ top: 0 });
-    el.classList.add('is-bio');
+    el.classList.add('is-bio', 'is-spin-ready');
     setControls(true);
-    if (!REDUCED) spin = gsap.to(vinylDisc, { rotation: 360, duration: 3.2, ease: 'none', repeat: -1 });
     tl.timeScale(1);
-    if (REDUCED) tl.progress(1); else tl.play();
+    if (REDUCED) tl.time(SPIN_AT);
+    else intro = tl.tweenTo('spin');
     openOverlay(closeBio);
   };
   const closeBio = () => {
     if (!open) return;
     open = false;
+    intro?.kill();
     setControls(false);
+    el.classList.remove('is-spin-ready');
     if (REDUCED) { tl.progress(0); tl.eventCallback('onReverseComplete')(); }
     else tl.timeScale(1.8).reverse();
   };
 
   q('.artist-photo').addEventListener('click', openBio);
-  el._cleanup = () => { tl.kill(); spin?.kill(); };
+  el._cleanup = () => { tl.kill(); idle?.kill(); intro?.kill(); detachSpin(); };
 
   if (REDUCED) return;
   gsap.timeline()

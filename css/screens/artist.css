@@ -23,6 +23,35 @@
 .vinyl { position: absolute; z-index: 1; width: 73%; aspect-ratio: 1; top: 50%; right: 0; transform: translate(50%, -50%); margin-top: 0; }
 .vinyl { top: 13.5%; right: -36.5%; transform: none; }
 .vinyl-disc, .vinyl-disc svg { width: 100%; height: 100%; }
+/* In bio mode the record is the control: turn it to reveal the card. */
+.vinyl { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.vinyl:active { cursor: grabbing; }
+.vinyl-arrow { pointer-events: none; }
+.vinyl-disc { will-change: transform; }
+
+/* "Spin the record" pill, under the record, until the first turn. */
+.spin-hint {
+  position: absolute; z-index: 3; left: 100%; top: calc(86.5% + 10px);
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(20, 20, 20, .92);
+  border: 1px solid rgba(91, 255, 184, .5);
+  box-shadow: 0 10px 26px -10px rgba(91, 255, 184, .55);
+  font-size: 12.5px; font-weight: 500; white-space: nowrap; color: #fff;
+  pointer-events: none;
+  opacity: 0; visibility: hidden;
+  transform: translate(-50%, 6px);
+  transition: opacity .25s, transform .25s var(--ease-out), visibility 0s .25s;
+}
+.screen-artist.is-spin-ready .spin-hint {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity .35s .9s, transform .35s var(--ease-out) .9s, visibility 0s .9s;
+  animation: spin-hint-pulse 1.8s ease-in-out 1.4s infinite;
+}
+@keyframes spin-hint-pulse { 50% { box-shadow: 0 10px 30px -6px rgba(91, 255, 184, .9); border-color: var(--mint); } }
+@media (prefers-reduced-motion: reduce) {
+  .spin-hint, .screen-artist.is-spin-ready .spin-hint { transition: none; animation: none; }
+}
 .vinyl-arrow { position: absolute; right: 2%; top: 8%; width: 46%; color: #fff; }
 .vinyl-arrow svg { width: 100%; height: auto; }
 
@@ -83,7 +112,9 @@
 @container phone (max-height: 720px) {
   .bio-panel { padding: 10px 14px 12px; }
   .bio-text { font-size: 12.5px; line-height: 1.18; }
-  .city-stamp-wrap { width: 150px; height: 150px; bottom: 6px; right: -10px; }
-  .city-stamp-wrap .stamp-diamond { inset: 25px; }
-  .city-stamp { font-size: 14px; padding: 14px 4px; }
+  .city-stamp-wrap { width: 124px; height: 124px; bottom: -10px; right: -12px; }
+  .city-stamp-wrap .stamp-diamond { inset: 20px; }
+  .stamp-ring { border-width: 10px; }
+  .city-stamp { font-size: 12.5px; padding: 11px 4px; }
+  .spin-hint { font-size: 11.5px; padding: 6px 11px; }
 }

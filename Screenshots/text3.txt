@@ -1,0 +1,21 @@
+there are two types screen that appear when playing song:
+    D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.45 PM.jpeg
+    D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.46 PM.jpeg
+
+i want this screen to come when playing song:
+    D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.45 PM.jpeg
+when clicked on poster, vinyl should come like this:
+    D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.46 PM.jpeg
+
+check screen:
+    D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.46 PM (1).jpeg
+
+there should be a vinyl when vinyl is rotated, the artist's card should come(start becoming visible) as the vinyl is rotated
+
+D:\musiq\Screenshots\WhatsApp Image 2026-12-06 at 7.09.46 PM (1).jpeg  (this should be responsive)
+
+skills to use:
+    /frontend-design
+    /ui-ux-pro-max:design
+
+do not commit anything, just make code changes

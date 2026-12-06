@@ -31,12 +31,41 @@ test('muted play still advances', async ({ page }) => {
   await expect(page.locator('.time-current')).not.toHaveText('0:00');
 });
 
-test('thumb-quality song uses vinyl label, large uses img', async ({ page }) => {
+test('every song opens on the poster', async ({ page }) => {
+  for (const id of ['maushi', 'woh']) {
+    await page.goto(`/#player/${id}`);
+    const screen = page.locator(`[data-song-id="${id}"]`);
+    await expect(screen.locator('.cover-face--poster')).toBeVisible();
+    await expect(screen.locator('.cover-face--poster')).toHaveAttribute('aria-label', 'Show record');
+    await expect(screen.locator('.vinyl-label')).toBeHidden();
+  }
+  await page.goto('/#player/neelay');
+  await expect(page.locator('[data-song-id="neelay"] .ticket-cover')).toHaveClass(/is-hires/);
   await page.goto('/#player/maushi');
+  await expect(page.locator('[data-song-id="maushi"] .cover-face--poster img.cover-img')).toBeVisible();
+  await expect(page.locator('[data-song-id="maushi"] .ticket-cover')).not.toHaveClass(/is-hires/);
+});
+
+test('tapping poster shows the record, tapping record shows the poster', async ({ page }) => {
+  await page.goto('/#player/maushi');
+  const poster = page.locator('.cover-face--poster');
+  await poster.click();
   await expect(page.locator('.vinyl-label')).toBeVisible();
-  await page.goto('/#player/woh');
-  await expect(page.locator('.ticket-cover img.cover-img')).toBeVisible();
-  await expect(page.locator('.vinyl-label')).toHaveCount(0);
+  await expect(page.locator('.vinyl-label')).toHaveAttribute('aria-label', 'Show poster');
+  await expect(poster).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.vinyl-label').click();
+  await expect(poster).toBeVisible();
+  await expect(poster).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.time-current')).toHaveText('0:00');
+});
+
+test('keyboard: Enter on the record goes back to the poster', async ({ page }) => {
+  await page.goto('/#player/maushi');
+  await page.locator('.cover-face--poster').click();
+  await expect(page.locator('.vinyl-label')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.cover-face--poster')).toBeVisible();
+  await expect(page.locator('.cover-face--poster')).toBeFocused();
 });
 
 test('pencil: woh → editor route', async ({ page }) => {

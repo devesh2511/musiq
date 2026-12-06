@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 const activeLyric = page => page.locator('.lyric').evaluateAll(els => els.findIndex(e => e.classList.contains('is-active')));
-const seconds = text => { const [m, s] = text.split(':').map(Number); return m * 60 + s; };
 
 // Turn a record by `degrees` (negative = counter-clockwise), starting at 12 o'clock.
 async function turn(page, locator, degrees, { release = true } = {}) {
@@ -15,19 +14,16 @@ async function turn(page, locator, degrees, { release = true } = {}) {
   if (release) await page.mouse.up();
 }
 
-// Drag horizontally from the centre of `locator`, in several moves.
-async function slide(page, locator, dx, { release = true } = {}) {
-  const b = await locator.boundingBox();
-  const x = b.x + b.width / 2, y = b.y + b.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + dx, y, { steps: 10 });
-  if (release) await page.mouse.up();
-}
+// Every song opens on its poster; a tap shows the record.
+const showRecord = async (page, scope = '') => {
+  await page.locator(`${scope} .cover-face--poster`.trim()).click();
+  await expect(page.locator(`${scope} .vinyl-label`.trim())).toBeVisible();
+};
 
 test.describe('thumb-cover record', () => {
   test('turning maushi record forward advances time and lyric', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await expect(page.locator('.lyric.is-active')).toHaveCount(1);
     const before = await activeLyric(page);
     await turn(page, page.locator('.vinyl-label'), 270);       // 270° = 22.5 s
@@ -37,6 +33,7 @@ test.describe('thumb-cover record', () => {
 
   test('turning back rewinds', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await turn(page, page.locator('.vinyl-label'), 360);
     await expect(page.locator('.time-current')).toHaveText(/^0:(29|30)$/);
     await turn(page, page.locator('.vinyl-label'), -180);
@@ -45,19 +42,30 @@ test.describe('thumb-cover record', () => {
 
   test('cannot rewind past 0', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await turn(page, page.locator('.vinyl-label'), -180);
     await expect(page.locator('.time-current')).toHaveText('0:00');
   });
 
   test('tap on record does not seek', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await page.locator('.vinyl-label').click();
     await expect(page.locator('.time-current')).toHaveText('0:00');
     await expect(page.locator('.screen-player')).not.toHaveClass(/is-scrubbing/);
   });
 
+  test('a drag on the record does not flip back to the poster', async ({ page }) => {
+    await page.goto('/#player/maushi');
+    await showRecord(page);
+    await turn(page, page.locator('.vinyl-label'), 90);
+    await expect(page.locator('.ticket-cover')).toHaveClass(/is-record/);
+    await expect(page.locator('.vinyl-label')).toBeVisible();
+  });
+
   test('scrubbing past the end while playing stays on the song', async ({ page }) => {
     await page.goto('/#player/vaastara');                      // 124 s
+    await showRecord(page);
     await page.locator('.play-btn').click();
     await turn(page, page.locator('.vinyl-label'), 1800);      // 150 s → clamped
     await page.waitForTimeout(300);
@@ -69,6 +77,7 @@ test.describe('thumb-cover record', () => {
 test.describe('scrub edge cases', () => {
   test('holding still past the end does not auto-advance', async ({ page }) => {
     await page.goto('/#player/vaastara');                      // 124 s
+    await showRecord(page);
     await page.locator('.play-btn').click();
     await turn(page, page.locator('.vinyl-label'), 1800, { release: false });
     await page.waitForTimeout(1800);
@@ -79,6 +88,7 @@ test.describe('scrub edge cases', () => {
 
   test('holding still mid-song keeps the time where the finger left it', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await page.locator('.play-btn').click();
     await turn(page, page.locator('.vinyl-label'), 360, { release: false });
     const held = await page.locator('.time-current').textContent();
@@ -89,6 +99,7 @@ test.describe('scrub edge cases', () => {
 
   test('mouse released outside the record does not leave it stuck', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     const b = await page.locator('.vinyl-label').boundingBox();
     await page.mouse.move(b.x + b.width / 2, b.y + 12);
     await page.mouse.down();
@@ -108,6 +119,7 @@ test.describe('scrub edge cases', () => {
     await page.locator('.song-row[data-song-id="maushi"]').click();
     const top = sel => page.locator(`#app > .screen:last-child ${sel}`);
     await expect(top('.track-title')).toHaveText('Maushi');
+    await showRecord(page, '#app > .screen:last-child');
     await turn(page, top('.vinyl-label'), 360, { release: false });
     await page.evaluate(() => document.querySelector('#app > .screen:last-child .next-btn').click());
     const b = await page.locator('#phone').boundingBox();
@@ -119,6 +131,7 @@ test.describe('scrub edge cases', () => {
 
   test('a swipe through the centre of the record does not jump the song', async ({ page }) => {
     await page.goto('/#player/maushi');
+    await showRecord(page);
     await turn(page, page.locator('.vinyl-label'), 360);            // park at ~0:30 so a jump either way shows
     const before = await page.locator('.time-current').textContent();
     const b = await page.locator('.vinyl-label').boundingBox();
@@ -132,55 +145,45 @@ test.describe('scrub edge cases', () => {
 });
 
 test.describe('large-cover record', () => {
-  test('dragging woh cover reveals the record and advances time', async ({ page }) => {
+  test('woh record scrubs like the others', async ({ page }) => {
     await page.goto('/#player/woh');
-    const cover = page.locator('.ticket-cover');
-    const w = (await cover.boundingBox()).width;
-    await slide(page, cover, 157, { release: false });
-    await expect(cover).toHaveClass(/is-disc-out/);
+    await showRecord(page);
+    await turn(page, page.locator('.vinyl-label'), 360);
+    await expect(page.locator('.time-current')).toHaveText(/^0:(29|30)$/);
+  });
+
+  test('dragging the woh poster does not seek', async ({ page }) => {
+    await page.goto('/#player/woh');
+    const b = await page.locator('.cover-face--poster').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 + 150, b.y + b.height / 2, { steps: 10 });
     await page.mouse.up();
-    await expect(cover).not.toHaveClass(/is-disc-out/);
-    const expected = 157 / (w * 0.4) * (180 / Math.PI) / 360 * 30;
-    const got = seconds(await page.locator('.time-current').textContent());
-    expect(Math.abs(got - expected)).toBeLessThanOrEqual(1.5);
-    expect(got).toBeGreaterThan(0);
-  });
-
-  test('dragging left rewinds woh', async ({ page }) => {
-    await page.goto('/#player/woh');
-    const cover = page.locator('.ticket-cover');
-    await slide(page, cover, 157);
-    const first = seconds(await page.locator('.time-current').textContent());
-    await slide(page, cover, -78);
-    const second = seconds(await page.locator('.time-current').textContent());
-    expect(second).toBeLessThan(first);
-    expect(second).toBeGreaterThan(0);
-  });
-
-  test('resting woh player unchanged', async ({ page }) => {
-    await page.goto('/#player/woh');
-    await expect(page.locator('.disc-reveal')).toHaveCount(1);
-    await expect(page.locator('.disc-reveal')).toHaveCSS('opacity', '0');
-    await expect(page.locator('.ticket-cover img.cover-img')).toBeVisible();
+    await expect(page.locator('.time-current')).toHaveText('0:00');
   });
 });
 
 test.describe('hint', () => {
-  test('hint shows once per session', async ({ page }) => {
+  test('poster hint, then record hint, once per session', async ({ page }) => {
     await page.goto('/#player/maushi');
     await expect(page.locator('.disc-hint')).toBeVisible();
-    await expect(page.locator('.disc-hint')).toHaveText('Spin the record to skip ahead');
+    await expect(page.locator('.disc-hint')).toHaveText('Tap the cover to spin the record');
     await page.waitForTimeout(1300);
     await expect(page.locator('.disc-hint')).toHaveCSS('opacity', '1');   // reduced motion still shows it
+    await showRecord(page);
+    await expect(page.locator('.disc-hint')).toHaveText('Spin the record to skip ahead');
     await page.goto('/#player/shor');
     await expect(page.locator('[data-song-id="shor"]')).toBeVisible();
     await expect(page.locator('.disc-hint')).toHaveCount(0);
+    await showRecord(page);
+    await expect(page.locator('.disc-hint')).toHaveCount(0);
   });
 
-  test('hint hides on first drag', async ({ page }) => {
+  test('record hint hides on first drag', async ({ page }) => {
     await page.goto('/#player/woh');
+    await showRecord(page);
     await expect(page.locator('.disc-hint')).toBeVisible();
-    await slide(page, page.locator('.ticket-cover'), 120);
+    await turn(page, page.locator('.vinyl-label'), 60);
     await expect(page.locator('.disc-hint')).toHaveCount(0);
   });
 });
