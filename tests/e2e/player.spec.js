@@ -59,6 +59,16 @@ test('tapping poster shows the record, tapping record shows the poster', async (
   await expect(page.locator('.time-current')).toHaveText('0:00');
 });
 
+test('touch: tapping the record goes back to the poster and stays there', async ({ page }) => {
+  await page.goto('/#player/maushi');
+  await page.locator('.cover-face--poster').tap();
+  await expect(page.locator('.vinyl-label')).toBeVisible();
+  await page.locator('.vinyl-label').tap();
+  await page.waitForTimeout(400);
+  await expect(page.locator('.ticket-cover')).not.toHaveClass(/is-record/);
+  await expect(page.locator('.cover-face--poster')).toBeVisible();
+});
+
 test('keyboard: Enter on the record goes back to the poster', async ({ page }) => {
   await page.goto('/#player/maushi');
   await page.locator('.cover-face--poster').click();

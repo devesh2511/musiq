@@ -15,6 +15,7 @@ export function attachSpin({
   let grabbed = false;
   let start = null, last = null, centre = null, deadR = 0;
   let pending = 0;          // degrees turned before the threshold, handed over on grab
+  let dragged = false;      // the last press became a drag: its trailing click is not a tap
 
   const end = () => {
     id = null;
@@ -29,6 +30,7 @@ export function attachSpin({
     if (id !== null) end();                          // same pointer again: we missed its "up"
     id = e.pointerId;
     grabbed = false;
+    dragged = false;
     start = last = { x: e.clientX, y: e.clientY };
     const b = rotor.getBoundingClientRect();
     centre = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
@@ -49,6 +51,7 @@ export function attachSpin({
       pending += d;
       if (Math.hypot(p.x - start.x, p.y - start.y) < THRESHOLD) return;
       grabbed = true;
+      dragged = true;
       surface.setPointerCapture?.(id);
       onGrab();
       onTurn(pending);
@@ -57,12 +60,11 @@ export function attachSpin({
     onTurn(d);
   };
 
-  const up = e => {
-    if (e.pointerId !== id) return;
-    const tap = !grabbed && e.type === 'pointerup';
-    end();
-    if (tap) onTap();
-  };
+  const up = e => { if (e.pointerId === id) end(); };
+
+  // Taps are reported from the click, not pointerup: on touch, reacting at pointerup (and
+  // hiding the surface) would let the browser's follow-up click land on whatever is underneath.
+  const click = () => { if (!dragged) onTap(); dragged = false; };
 
   const noDrag = e => e.preventDefault();   // no native image drag on desktop
   surface.addEventListener('pointerdown', down);
@@ -70,6 +72,7 @@ export function attachSpin({
   surface.addEventListener('pointerup', up);
   surface.addEventListener('pointercancel', up);
   surface.addEventListener('dragstart', noDrag);
+  surface.addEventListener('click', click);
 
   return () => {
     surface.removeEventListener('pointerdown', down);
@@ -77,6 +80,7 @@ export function attachSpin({
     surface.removeEventListener('pointerup', up);
     surface.removeEventListener('pointercancel', up);
     surface.removeEventListener('dragstart', noDrag);
+    surface.removeEventListener('click', click);
     end();
   };
 }
