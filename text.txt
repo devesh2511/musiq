@@ -1,0 +1,19 @@
+i am a ui/ux student, 
+i am working on an app for regional/local upcoming and underrated artists
+i have created ui/ux design of how app should look like
+i want to demonstrate the ui this is application to my jury
+the folder of all screenshots from figma of a music app : D:\musiq\Screenshots
+create a website with html, css, javascript for mobile phone screens, make it responsive
+Features:
+    interesting
+    exciting
+    unique and new
+    great animations
+    easy to use
+
+skills to use:
+    /frontend-design
+    /ui-ux-pro-max:design
+
+mcp:
+     3dicons
