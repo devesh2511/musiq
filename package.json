@@ -1,0 +1,26 @@
+{
+  "name": "musiq",
+  "version": "1.0.0",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test": "npm run test:unit && npm run test:e2e",
+    "vendor": "node tools/vendor.mjs",
+    "serve": "node tools/serve.mjs 4173"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "musiq interactive web demo",
+  "devDependencies": {
+    "@fontsource/fraunces": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@playwright/test": "^1.65.2",
+    "gsap": "^3.15.1"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,52 @@
+.scrim--share { background: linear-gradient(180deg, rgba(214, 0, 199, .55), rgba(214, 0, 199, .25)); }
+#app.is-behind-sheet { filter: saturate(.85); }
+
+.share-sheet {
+  top: 26%; max-height: none;
+  display: flex; flex-direction: column;
+  padding: 18px 0 calc(28px + env(safe-area-inset-bottom));
+  animation: sheet-in .45s var(--ease-out) both;
+  transition: transform .25s var(--ease-out);
+}
+.share-sheet.is-out { animation: sheet-out .24s var(--ease-in) both; }
+.sheet-handle {
+  flex: none; align-self: center;
+  width: 44px; height: 5px; margin-bottom: 30px;
+  border-radius: 3px; background: rgba(255, 255, 255, .25);
+  cursor: grab; touch-action: none;
+}
+.sheet-handle::before { content: ''; display: block; margin: -16px -40px; height: 37px; }
+.share-field { flex: none; margin: 0 31px 0 30px; height: 52px; }
+.share-search { -webkit-appearance: none; }
+.share-search::-webkit-search-cancel-button { filter: invert(1); }
+
+.contact-list {
+  flex: 1; min-height: 0; overflow-y: auto;
+  list-style: none; margin: 0; padding: 46px 0 12px;
+  display: flex; flex-direction: column; gap: 26px;
+  scrollbar-width: none;
+}
+.contact {
+  flex: none;
+  position: relative;
+  height: 52px; margin: 0 31px 0 25px; padding: 0 0 0 66px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  cursor: pointer;
+  transition: background-color .2s, margin .3s var(--ease-out), padding .3s var(--ease-out), box-shadow .25s;
+}
+.contact-avatar { position: absolute; left: 0; top: 0; width: 52px; height: 52px; object-fit: cover; }
+.contact-name { font-size: 15px; }
+.contact[aria-selected="true"] {
+  background: var(--mint); color: #000;
+  margin-left: 0; padding-left: 91px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: var(--glow-mint);
+}
+.contact[aria-selected="true"] .contact-avatar { left: 25px; }
+.contact:focus-visible { outline-offset: -2px; }
+
+.share-actions { flex: none; display: grid; place-items: center; padding-top: 14px; }
+.share-confirm { width: 190px; }
+
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }

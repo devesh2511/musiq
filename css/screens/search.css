@@ -1,0 +1,45 @@
+.screen-search {
+  background: linear-gradient(180deg, #000 0%, #000 42%, #1a1a1a 72%, #393939 100%);
+  padding-bottom: 32px;
+}
+.search-top { display: flex; align-items: center; gap: 4px; padding: 54px 26px 0 6px; }
+.search-main { flex: 1; }
+.search-results { margin-top: 28px; }
+
+.explore { display: flex; flex-direction: column; align-items: center; }
+.explore[hidden] { display: none; }
+.explore-title { margin: 92px 0 0; font-size: 15px; font-weight: 700; }
+
+.wheel-wrap { position: relative; width: min(394px, 96cqw); margin-top: 100px; }
+.wheel-pointer {
+  position: absolute; left: 50%; top: -38px; transform: translateX(-50%);
+  width: 42px; height: 28px; z-index: 2;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wheel-pointer::after {
+  content: ''; position: absolute; inset: 2.5px 4px 5px;
+  background: #000;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.screen-search.is-landed .wheel-pointer::after { background: var(--mint); }
+
+.genre-wheel { width: 100%; height: auto; overflow: visible; touch-action: none; cursor: grab; filter: drop-shadow(0 24px 40px rgba(214, 0, 199, .25)); }
+.genre-wheel:active { cursor: grabbing; }
+.slice { cursor: pointer; outline: none; }
+.slice path { transition: fill .18s; stroke: rgba(0, 0, 0, .15); stroke-width: .5; }
+.slice--magenta path { fill: var(--magenta); }
+.slice--maroon path { fill: var(--maroon); }
+.slice-label { fill: #fff; font-size: 15px; font-family: var(--font-ui); pointer-events: none; transition: opacity .3s, fill .18s; }
+.slice.is-selected path { fill: var(--mint); }
+.slice.is-selected .slice-label { fill: #000; font-weight: 600; }
+.slice:focus-visible path { stroke: var(--mint); stroke-width: 3; }
+.screen-search.is-landed .slice:not(.is-selected) .slice-label { opacity: 0; }
+
+.wheel-hint { margin: 26px 0 14px; font-size: 13px; color: var(--text-dim); }
+.spin-btn { min-width: 150px; height: 48px; font-size: 15px; }
+
+@container phone (max-height: 720px) {
+  .explore-title { margin-top: 22px; }
+  .wheel-wrap { width: min(394px, 92cqw, 48cqh); margin-top: 52px; }
+}

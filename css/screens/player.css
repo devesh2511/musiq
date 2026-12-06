@@ -1,0 +1,139 @@
+.screen-player {
+  overflow: hidden;
+  background: var(--hero-gradient);
+  display: flex; flex-direction: column;
+  --cover: clamp(40cqw, calc(100cqh - 600px), min(300px, 73cqw));
+}
+.beat-glow {
+  position: absolute; left: 50%; top: 38%;
+  width: 130%; aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(214, 0, 199, .55), transparent 70%);
+  opacity: .35;
+  pointer-events: none;
+}
+.player-topbar { flex: none; min-height: 60px; padding: 8px 10px 0; z-index: 2; }
+.player-topbar .back-btn svg { width: 34px; height: 34px; }
+.share-btn svg { width: 36px; height: 36px; }
+
+/* The ticket: notched top/bottom edges + two side cut-outs at the perforation */
+.ticket {
+  --bite: 5px;
+  --cut: 48px;
+  --cut-y: 70%;
+  position: relative; z-index: 1;
+  flex: 1; min-height: 0;
+  margin: 0 28px 18px;
+  padding: 22px 14px 18px;
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--maroon);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .8);
+  -webkit-mask:
+    radial-gradient(circle at 50% 0, #0000 var(--bite), #000 calc(var(--bite) + .5px)) 0 0 / 32px 100% repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--bite), #000 calc(var(--bite) + .5px)) 0 0 / 32px 100% repeat-x,
+    radial-gradient(circle at 0 var(--cut-y), #0000 var(--cut), #000 calc(var(--cut) + .5px)),
+    radial-gradient(circle at 100% var(--cut-y), #0000 var(--cut), #000 calc(var(--cut) + .5px));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle at 50% 0, #0000 var(--bite), #000 calc(var(--bite) + .5px)) 0 0 / 32px 100% repeat-x,
+    radial-gradient(circle at 50% 100%, #0000 var(--bite), #000 calc(var(--bite) + .5px)) 0 0 / 32px 100% repeat-x,
+    radial-gradient(circle at 0 var(--cut-y), #0000 var(--cut), #000 calc(var(--cut) + .5px)),
+    radial-gradient(circle at 100% var(--cut-y), #0000 var(--cut), #000 calc(var(--cut) + .5px));
+  mask-composite: intersect;
+}
+.ticket-head { flex: none; height: 26px; }
+.ticket-artist { font-size: 15px; padding: 2px 6px; }
+
+.ticket-cover {
+  flex: none;
+  width: var(--cover); height: var(--cover);
+  margin-top: 6px;
+  display: grid; place-items: center;
+}
+.cover-img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .8); }
+.vinyl-label { width: 100%; height: 100%; }
+.vinyl-label .vinyl-svg { width: 100%; height: 100%; animation: spin 6s linear infinite; animation-play-state: paused; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .6)); }
+.screen-player.is-playing .vinyl-label .vinyl-svg { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ticket-meta {
+  flex: none;
+  width: 100%;
+  display: grid; grid-template-columns: 52px 1fr 52px; align-items: center;
+  margin-top: 6px;
+}
+.pencil-btn svg { width: 30px; height: 30px; }
+.add-btn--ticket { justify-self: end; width: 44px; height: 44px; }
+.add-btn--ticket svg { width: 26px; height: 26px; }
+.track-text { text-align: center; min-width: 0; }
+.track-title { margin: 0; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-artist { font-size: 13px; color: rgba(255, 255, 255, .85); padding: 2px 4px; }
+
+.ticket-progress { flex: none; width: calc(100% + 0px); margin-top: 22px; padding: 0 0; }
+.progress {
+  --p: 0%;
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 18px; margin: 0;
+  background: transparent; cursor: pointer;
+}
+.progress::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--p), rgba(255, 255, 255, .45) var(--p));
+}
+.progress::-moz-range-track { height: 3px; background: rgba(255, 255, 255, .45); }
+.progress::-moz-range-progress { height: 3px; background: #fff; }
+.progress::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 12px; height: 12px; margin-top: -4.5px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .15);
+  transform: scale(0); transition: transform .2s var(--ease-out);
+}
+.progress:hover::-webkit-slider-thumb, .progress:active::-webkit-slider-thumb, .progress:focus-visible::-webkit-slider-thumb,
+.screen-player.is-playing .progress::-webkit-slider-thumb { transform: scale(1); }
+.times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.ticket-controls {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  width: 72%;
+  margin-top: 16px;
+}
+.transport { display: grid; place-items: center; width: 60px; height: 60px; color: #fff; transition: transform .15s var(--ease-out); }
+.transport svg { width: 54px; height: 54px; }
+.transport:active { transform: scale(.88); }
+.play-btn {
+  display: grid; place-items: center;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: #fff; color: #000;
+  transition: transform .15s var(--ease-out), box-shadow .3s;
+}
+.play-btn svg { width: 30px; height: 30px; }
+.play-btn[aria-pressed="false"] svg { transform: translateX(2px); }
+.play-btn:active { transform: scale(.9); }
+.screen-player.is-playing .play-btn { box-shadow: 0 0 0 6px rgba(255, 255, 255, .12), 0 0 30px rgba(255, 255, 255, .35); }
+
+.perforation {
+  flex: none;
+  width: 66%; height: 6px;
+  margin: 26px 0 18px;
+  background: radial-gradient(circle, #000 2.6px, transparent 3px) 0 50% / 20px 6px repeat-x;
+}
+
+.lyrics {
+  position: relative;
+  flex: 1; min-height: 64px;
+  width: 100%;
+  overflow-y: auto; scrollbar-width: none;
+  text-align: center;
+  padding: var(--lyrics-pad, 60px) 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+.lyrics::-webkit-scrollbar { display: none; }
+.lyric {
+  margin: 0; padding: 2px 0;
+  font-size: 15px; line-height: 1.3; color: rgba(255, 255, 255, .78);
+  transition: font-size .35s var(--ease-out), color .35s, font-weight .35s;
+}
+.lyric.is-active { font-size: 19px; font-weight: 600; color: #fff; padding: 10px 0; }

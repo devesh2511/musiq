@@ -1,0 +1,58 @@
+{
+  "viewBox": [
+    395,
+    319
+  ],
+  "pins": [
+    {
+      "x": 28.48,
+      "y": 17.87,
+      "featured": false
+    },
+    {
+      "x": 40.63,
+      "y": 21.32,
+      "featured": false
+    },
+    {
+      "x": 58.61,
+      "y": 28.84,
+      "featured": false
+    },
+    {
+      "x": 23.92,
+      "y": 31.66,
+      "featured": true
+    },
+    {
+      "x": 73.8,
+      "y": 35.42,
+      "featured": false
+    },
+    {
+      "x": 58.61,
+      "y": 47.96,
+      "featured": false
+    },
+    {
+      "x": 40.13,
+      "y": 50.47,
+      "featured": false
+    },
+    {
+      "x": 83.92,
+      "y": 55.49,
+      "featured": false
+    },
+    {
+      "x": 30.0,
+      "y": 56.74,
+      "featured": false
+    },
+    {
+      "x": 50.76,
+      "y": 68.65,
+      "featured": false
+    }
+  ]
+}

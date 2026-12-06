@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="musiq — discover regional, local and underrated artists.">
+  <title>musiq</title>
+  <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/screens/home.css">
+  <link rel="stylesheet" href="css/screens/drawer.css">
+  <link rel="stylesheet" href="css/screens/player.css">
+  <link rel="stylesheet" href="css/screens/share.css">
+  <link rel="stylesheet" href="css/screens/search.css">
+  <link rel="stylesheet" href="css/screens/genre.css">
+  <link rel="stylesheet" href="css/screens/playlist.css">
+  <link rel="stylesheet" href="css/screens/artist.css">
+  <link rel="stylesheet" href="css/screens/regional.css">
+  <link rel="stylesheet" href="css/screens/map.css">
+  <link rel="stylesheet" href="css/screens/artist-card.css">
+  <link rel="stylesheet" href="css/screens/communities.css">
+  <link rel="stylesheet" href="css/screens/design.css">
+  <link rel="stylesheet" href="css/screens/editor.css">
+  <link rel="stylesheet" href="css/screens/intro.css">
+</head>
+<body>
+  <div id="stage">
+    <p class="stage-wordmark" aria-hidden="true">musiq<small>Discover the artists next door.</small></p>
+    <div id="phone">
+      <main id="app" aria-live="polite"></main>
+      <div id="overlay-root"></div>
+      <div id="toast-root" role="status"></div>
+      <button id="sound-toggle" type="button" aria-label="Mute sound" aria-pressed="false"></button>
+    </div>
+  </div>
+  <script src="js/vendor/gsap.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

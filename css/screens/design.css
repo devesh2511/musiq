@@ -1,0 +1,32 @@
+.design-topbar { min-height: 48px; padding-top: 6px; }
+.design-field { margin: 4px 31px 0 30px; }
+.chip-row {
+  display: grid; grid-template-columns: 99fr 108fr 108fr; gap: 0 14px;
+  margin: 34px 31px 0 30px;
+}
+.chip-row .chip { padding: 0 6px; font-size: clamp(13px, 3.9cqw, 16px); white-space: nowrap; }
+.design-list {
+  list-style: none; margin: 34px 0 0; padding: 0 23px 32px 13px;
+  display: grid; gap: 22px;
+}
+.design-row { display: grid; grid-template-columns: 57px 1fr; align-items: center; }
+.design-thumb {
+  width: 55px; height: 55px; object-fit: cover; display: block;
+}
+.initials {
+  display: grid; place-items: center;
+  border-radius: 8px;
+  font-family: var(--font-serif); font-weight: 700; font-size: 18px; letter-spacing: .02em;
+  color: rgba(255, 255, 255, .92);
+  background: linear-gradient(135deg, rgba(214, 0, 199, .62), rgba(114, 0, 0, .85));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.initials--1 { background: linear-gradient(160deg, rgba(114, 0, 0, .95), rgba(214, 0, 199, .45)); }
+.initials--2 { background: linear-gradient(200deg, rgba(214, 0, 199, .5), #1a0000); }
+.design-card {
+  justify-content: space-between;
+  min-height: 56px; padding: 0 19px 0 10px;
+  font-size: 16px; text-align: left;
+}
+.design-name { font-weight: 400; }
+.design-cat { font-weight: 500; }

@@ -1,0 +1,96 @@
+.screen-home { display: flex; flex-direction: column; }
+
+.home-topbar {
+  flex: none;
+  height: 78px;
+  display: flex; align-items: center;
+  padding: 0 4px;
+  background: var(--header);
+}
+.menu-btn svg { width: 36px; height: 36px; }
+
+.home-body { flex: 1; padding: 21px 0 24px; }
+
+.search-bar { width: calc(100% - 62px); margin: 0 26px 0 36px; height: 52px; color: var(--text); }
+.search-bar svg { width: 34px; height: 34px; stroke-width: 2.4; }
+.search-bar-hint { color: transparent; font-size: var(--fs-sm); }   /* design shows an empty field */
+.search-bar:hover .search-bar-hint { color: var(--text-dim); }
+
+/* Genre of the week */
+.genre-banner {
+  position: relative;
+  margin: 32px 14px 0;
+  height: 201px;
+  border-radius: var(--radius-lg);
+  background: var(--magenta);
+  box-shadow: var(--glow-magenta);
+  overflow: hidden;
+}
+.banner-title {
+  margin: 0; padding-top: 20px;
+  text-align: center;
+  font-size: 15px; font-weight: 600; letter-spacing: .01em;
+}
+.banner-art {
+  position: absolute; left: 6px; top: 35px;
+  width: calc(100% - 12px); height: auto;
+  animation: guitar-float 6s ease-in-out infinite;
+}
+.banner-explore {
+  position: absolute; right: 18px; bottom: 14px;
+  padding: 4px 6px; border-radius: 6px;
+  font-size: 15px;
+}
+@keyframes guitar-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-3px) rotate(-.6deg); }
+}
+
+.section-heading { margin: 40px 18px 12px; font-size: 15px; font-weight: 400; }
+
+/* Song rows (shared look; used on several screens) */
+.song-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.song-row {
+  position: relative;
+  display: flex; align-items: center;
+  height: var(--row-h);
+  margin-left: 9px;
+  border-radius: 2px 0 0 2px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.song-cover { width: 56px; height: 56px; flex: none; object-fit: cover; }
+.song-main {
+  flex: 1; min-width: 0; height: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 0 0 14px;
+  text-align: left;
+  border-radius: 0;
+}
+.song-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.song-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-artist { font-size: 13px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-duration { flex: none; width: 52px; margin-right: 32px; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.song-row .eq { display: none; }
+.song-row.is-playing .eq { display: flex; }
+.song-row.is-playing .song-title { color: var(--mint); }
+.add-btn { flex: none; display: grid; place-items: center; width: 52px; margin-right: 2px; height: 100%; color: var(--text); }
+.add-btn svg { width: 26px; height: 26px; transition: transform .2s var(--ease-out); }
+.add-btn[aria-pressed="true"] { color: var(--mint); }
+.add-btn.pop svg { animation: add-pop .35s var(--ease-out); }
+@keyframes add-pop { 40% { transform: scale(1.25) rotate(-8deg); } }
+
+/* Bottom nav */
+.bottom-nav {
+  position: sticky; bottom: 0; z-index: 5;
+  flex: none;
+  display: flex; justify-content: space-around; align-items: center;
+  height: calc(78px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--header);
+  box-shadow: 0 -18px 30px -12px rgba(0, 0, 0, .9);
+}
+.nav-btn { display: grid; place-items: center; width: 64px; height: 56px; border-radius: 14px; color: var(--text); }
+.nav-btn svg { width: 46px; height: 46px; }
+.nav-btn:active { transform: scale(.92); }
+.nav-btn.is-active svg { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .35)); }

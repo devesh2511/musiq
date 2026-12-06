@@ -1,0 +1,89 @@
+.screen-artist { padding-bottom: 40px; }
+.screen-artist.is-bio { overflow: hidden; }
+.bio-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.bio-bg--flat { background: var(--magenta); }
+.bio-bg--grad { background: linear-gradient(180deg, var(--magenta) 0%, #8c0083 30%, #3d0037 60%, #0a0009 88%, #000 100%); }
+.screen-artist > *:not(.bio-bg) { position: relative; z-index: 1; }
+
+.artist-corner { position: absolute !important; top: 0; left: 0; z-index: 5 !important; }
+.artist-corner .back-btn[hidden] { display: none; }
+
+/* L-shaped hint wrapping the photo corner */
+.hint { position: absolute !important; top: 36px; right: 0; width: 100%; height: 0; margin: 0; pointer-events: none; color: rgba(255, 255, 255, .45); font-size: 14px; }
+.hint-a { position: absolute; right: 82px; top: 0; animation: hint-pulse 2.4s ease-in-out infinite; }
+.hint-b { position: absolute; right: 64px; top: 20px; transform-origin: right top; transform: rotate(90deg) translateX(100%); animation: hint-pulse 2.4s ease-in-out infinite .3s; white-space: nowrap; }
+@keyframes hint-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; color: #fff; } }
+
+.photo-wrap { width: min(251px, 61cqw); margin: 55px auto 0; aspect-ratio: 1; }
+.artist-photo { position: relative; z-index: 2; display: block; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .9); transition: transform .2s var(--ease-out); }
+.artist-photo img { width: 100%; height: 100%; object-fit: cover; }
+.artist-photo:active { transform: scale(.97); }
+.screen-artist.is-bio .artist-photo { cursor: default; }
+
+.vinyl { position: absolute; z-index: 1; width: 73%; aspect-ratio: 1; top: 50%; right: 0; transform: translate(50%, -50%); margin-top: 0; }
+.vinyl { top: 13.5%; right: -36.5%; transform: none; }
+.vinyl-disc, .vinyl-disc svg { width: 100%; height: 100%; }
+.vinyl-arrow { position: absolute; right: 2%; top: 8%; width: 46%; color: #fff; }
+.vinyl-arrow svg { width: 100%; height: auto; }
+
+.bio-panel {
+  position: absolute; left: 0; top: 100%; z-index: 1;
+  width: 100%; height: calc(100cqh - 305px);
+  padding: 14px 18px 18px;
+  background: var(--maroon);
+  border-radius: 0 0 10px 10px;
+  transform-origin: top center;
+  overflow: hidden;
+}
+.bio-text { margin: 0; font-size: 14px; line-height: 1.2; }
+.bio-link { font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; padding: 0; }
+
+.profile-rest { display: flex; flex-direction: column; align-items: center; }
+.artist-name { margin: 26px 0 0; font-family: var(--font-serif); font-weight: 600; font-size: 22px; letter-spacing: .04em; }
+.listeners { margin: 10px 0 0; font-size: 15px; }
+.artist-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 29px; width: calc(100% - 54px); margin-top: 18px; }
+.pill-btn { height: 41px; border-radius: 10px; background: #2a2a2a; font-size: 19px; transition: background-color .2s, color .2s, transform .15s var(--ease-out); }
+.pill-btn:active { transform: scale(.96); }
+.follow-btn[aria-pressed="true"] { background: var(--mint); color: #000; box-shadow: var(--glow-mint); }
+.follow-btn.pop { animation: add-pop .35s var(--ease-out); }
+.artist-songs { width: 100%; margin-top: 35px; }
+.artist-songs .song-row { margin-left: 12px; }
+.releases-title { align-self: flex-start; margin: 34px 0 0 40px; font-size: 19px; font-weight: 500; }
+.release-card {
+  align-self: flex-start;
+  margin: 12px 0 0 27px;
+  width: 180px; aspect-ratio: 1;
+  border: 8px solid var(--magenta); border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--glow-magenta);
+  transition: transform .2s var(--ease-out);
+}
+.release-card img { width: 100%; height: 100%; object-fit: cover; }
+.release-card:active { transform: scale(.96) rotate(-1deg); }
+
+/* NAVI MUMBAI stamp */
+.city-stamp-wrap { position: absolute !important; right: -4px; bottom: 30px; width: 204px; height: 204px; pointer-events: none; }
+.stamp-diamond {
+  position: absolute; inset: 34px;
+  background: #fff;
+  transform: rotate(42deg);
+  display: grid; place-items: center;
+  box-shadow: 0 16px 30px -10px rgba(0, 0, 0, .6);
+}
+.stamp-ring { width: 74%; aspect-ratio: 1; border-radius: 50%; border: 14px solid var(--maroon); }
+.city-stamp {
+  position: absolute; left: 50%; top: 50%;
+  padding: 20px 5px;
+  background: var(--mint); color: #000;
+  font-weight: 700; font-size: 17px; letter-spacing: .01em; white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(11deg);
+}
+
+/* Short phones (e.g. 360×640): keep the bio readable and the stamp clear of the text. */
+@container phone (max-height: 720px) {
+  .bio-panel { padding: 10px 14px 12px; }
+  .bio-text { font-size: 12.5px; line-height: 1.18; }
+  .city-stamp-wrap { width: 150px; height: 150px; bottom: 6px; right: -10px; }
+  .city-stamp-wrap .stamp-diamond { inset: 25px; }
+  .city-stamp { font-size: 14px; padding: 14px 4px; }
+}

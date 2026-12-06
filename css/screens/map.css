@@ -1,0 +1,25 @@
+.screen-map { display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.screen-map .topbar { align-self: stretch; }
+.map-title { margin: 22px 0 0; font-size: 16px; font-weight: 400; }
+.map-wrap { position: relative; width: min(388px, 94cqw); margin-top: clamp(32px, calc(100cqh - 703px), 214px); }
+.map-svg, .map-svg svg { width: 100%; height: 100%; display: block; }
+.map-svg svg { filter: drop-shadow(0 20px 40px rgba(214, 0, 199, .35)); overflow: visible; }
+.pin {
+  position: absolute; width: 30px; height: 40px;
+  transform: translate(-50%, -100%);
+  color: #fff;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35));
+  transition: transform .2s var(--ease-out), color .15s;
+}
+.pin svg { width: 100%; height: 100%; }
+.pin::before { content: ''; position: absolute; inset: -8px; }   /* bigger touch target */
+.pin:hover, .pin:focus-visible { transform: translate(-50%, -100%) scale(1.12); }
+.pin.is-picked { color: var(--mint); transform: translate(-50%, -100%) scale(1.2); }
+.pin.is-featured::after {
+  content: ''; position: absolute; left: 50%; bottom: -4px;
+  width: 26px; height: 10px; margin-left: -13px;
+  border-radius: 50%; border: 2px solid var(--mint);
+  animation: pin-ring 1.8s ease-out infinite;
+}
+@keyframes pin-ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.map-hint { margin: 48px 0 0; font-size: 13px; color: var(--text-dim); }

@@ -1,0 +1,24 @@
+.intro {
+  position: absolute; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(70% 45% at 50% 55%, rgba(214, 0, 199, .28), transparent 70%),
+    #000;
+  cursor: pointer;
+}
+.intro-mark { display: grid; justify-items: center; gap: 4px; }
+.intro-icon { width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(214, 0, 199, .45)); }
+.intro-word {
+  margin: 0;
+  display: flex; overflow: hidden;
+  font-family: var(--font-serif); font-weight: 700;
+  font-size: 64px; line-height: 1.05; letter-spacing: -.01em;
+  color: #fff;
+}
+.intro-letter { display: inline-block; }
+.intro-line {
+  width: 120px; height: 3px; border-radius: 2px;
+  background: var(--mint);
+  box-shadow: 0 0 14px rgba(91, 255, 184, .7);
+  transform-origin: left center;
+}
