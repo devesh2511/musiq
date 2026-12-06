@@ -82,6 +82,24 @@ export class BeatEngine {
     this._schedule();
   }
 
+  // A soft tick for record scrubbing (one per lyric line). Goes straight to the
+  // master, so it works while the beat is paused. Silent when muted.
+  tick() {
+    if (this._muted) return;
+    this._ensureContext();
+    if (!this.ctx) return;
+    this.ctx.resume?.().catch(() => {});
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(1500, t);
+    o.frequency.exponentialRampToValueAtTime(900, t + 0.025);
+    this._env(g, t, 0.08, 0.002, 0.03);
+    o.connect(g).connect(this.master);
+    o.start(t); o.stop(t + 0.05);
+  }
+
   stop() {
     if (this.timer !== null) { clearInterval(this.timer); this.timer = null; }
     if (this.bus && this.ctx) {

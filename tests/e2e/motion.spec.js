@@ -88,3 +88,17 @@ test('review fix: a queued replace to the hash already showing does not corrupt 
   await page.waitForTimeout(800);
   await expect(page).toHaveURL(/127\.0\.0\.1:4173\/#home$/);
 });
+
+test('record stops spinning under a held finger while playing', async ({ page }) => {
+  await page.goto('/#player/maushi');
+  await page.waitForTimeout(1200);
+  await page.locator('.play-btn').click();
+  const b = await page.locator('.vinyl-label').boundingBox();
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width * 0.4;
+  await page.mouse.move(cx, cy - r);
+  await page.mouse.down();
+  for (let d = 10; d <= 90; d += 10) await page.mouse.move(cx + r * Math.sin(d * Math.PI / 180), cy - r * Math.cos(d * Math.PI / 180));
+  const state = await page.locator('.vinyl-label .vinyl-svg').evaluate(e => getComputedStyle(e).animationPlayState);
+  await page.mouse.up();
+  expect(state).toBe('paused');
+});

@@ -1,0 +1,10 @@
+add one more feature:
+
+when a user moves disc with finger the song should move according to the disc movement,
+when disc is moved in forward direction the song and lyrics should move forward
+
+skills to use:
+    /frontend-design
+    /ui-ux-pro-max:design
+
+do not commit anything, just make code changes

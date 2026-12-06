@@ -71,3 +71,24 @@ test('empty queue is safe', () => {
   p.play();
   assert.equal(p.isPlaying(), false);
 });
+
+test('hold pins the clock while a finger holds the record', () => {
+  const c = fake(); const p = createPlayer({ now: c.now });
+  p.setQueue(['a', 'b'], 0);
+  p.play(); c.set(1000);
+  p.hold();
+  c.set(3000);
+  assert.equal(p.elapsed(), 1);
+  p.seek(10); c.set(3500);
+  assert.equal(p.elapsed(), 10);
+  p.release(); c.set(4500);
+  assert.equal(p.elapsed(), 11);
+});
+
+test('changing song clears a hold', () => {
+  const c = fake(); const p = createPlayer({ now: c.now });
+  p.setQueue(['a', 'b'], 0);
+  p.play(); p.hold();
+  p.next(); c.set(2000);
+  assert.equal(p.elapsed(), 2);
+});

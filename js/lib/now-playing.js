@@ -18,6 +18,8 @@ export const pause = () => player.pause();
 export const isPlaying = () => player.isPlaying();
 export const elapsed = () => player.elapsed();
 export const seek = sec => player.seek(sec);
+export const hold = () => player.hold();
+export const release = () => player.release();
 export const getEngine = () => engine;
 
 export function onNowPlaying(fn) {

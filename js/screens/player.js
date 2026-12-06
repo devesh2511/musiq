@@ -1,7 +1,7 @@
 import { h, onTap } from '../lib/dom.js';
 import { go, replace, currentRoute } from '../router.js';
 import { toast, comingSoon } from '../lib/toast.js';
-import { REDUCED } from '../lib/motion.js';
+import { REDUCED, haptic } from '../lib/motion.js';
 import { formatTime, lyricIndexAt } from '../lib/player-state.js';
 import * as np from '../lib/now-playing.js';
 import { getSong, LYRICS } from '../data.js';
@@ -9,9 +9,20 @@ import { backButton } from '../components/back-button.js';
 import { library } from '../components/song-row.js';
 import { openShareSheet } from '../components/share-sheet.js';
 import { vinylSVG } from '../components/vinyl.js';
+import { attachDiscScrub } from '../components/disc-scrub.js';
 import * as icons from '../components/icons.js';
 
 export const name = 'player';
+
+const HINT_KEY = 'musiq:disc-hint';
+// Show the "spin the record" hint once per session.
+function takeHint() {
+  try {
+    if (sessionStorage.getItem(HINT_KEY)) return false;
+    sessionStorage.setItem(HINT_KEY, '1');
+  } catch { /* private mode: show it */ }
+  return true;
+}
 
 export function render([id]) {
   const song = getSong(id);
@@ -26,9 +37,17 @@ export function render([id]) {
   onTap(share, () => openShareSheet({ context: song }), { flash: false });
 
   const cover = song.coverQuality === 'large'
-    ? h('div', { class: 'ticket-cover' }, h('img', { class: 'cover-img', src: song.cover, alt: `${song.title} cover art` }))
+    ? h('div', { class: 'ticket-cover ticket-cover--sleeve' },
+        h('div', { class: 'disc-reveal', 'aria-hidden': 'true', html: vinylSVG({ label: song.cover, size: 300 }) }),
+        h('img', { class: 'cover-img', src: song.cover, alt: `${song.title} cover art`, draggable: 'false' }))
     : h('div', { class: 'ticket-cover' },
         h('div', { class: 'vinyl-label', role: 'img', 'aria-label': `${song.title} cover on a record`, html: vinylSVG({ label: song.cover, size: 301 }) }));
+
+  if (takeHint()) {
+    cover.append(h('div', { class: 'disc-hint', 'aria-hidden': 'true' },
+      h('span', { class: 'disc-hint-arrow', html: icons.curvedArrow }),
+      'Spin the record to skip ahead'));
+  }
 
   const pencil = h('button', { type: 'button', class: 'icon-btn pencil-btn', 'aria-label': 'Edit cover art', html: icons.pencil });
   onTap(pencil, () => {
@@ -148,8 +167,10 @@ export function enter(el) {
     if (li !== lastLyric) {
       lines[lastLyric]?.classList.remove('is-active');
       lines[li].classList.add('is-active');
+      if (lastLyric !== -1 && el.classList.contains('is-scrubbing')) { np.getEngine().tick(); haptic(5); }
       const top = lines[li].offsetTop - lyricsBox.clientHeight / 2 + lines[li].offsetHeight / 2;
-      lyricsBox.scrollTo({ top, behavior: lastLyric === -1 || REDUCED ? 'auto' : 'smooth' });
+      const instant = lastLyric === -1 || REDUCED || el.classList.contains('is-scrubbing');
+      lyricsBox.scrollTo({ top, behavior: instant ? 'auto' : 'smooth' });
       lastLyric = li;
     }
     if (!REDUCED && np.isPlaying()) {
@@ -163,7 +184,24 @@ export function enter(el) {
     raf = requestAnimationFrame(tick);
   };
   tick();
-  el._cleanup = () => { cancelAnimationFrame(raf); unsub(); ro.disconnect(); };
+
+  // Turn the record to move through the song.
+  // Large covers: the record slides out from behind the cover while you drag.
+  const coverBox = el.querySelector('.ticket-cover');
+  const dropHint = () => el.querySelector('.disc-hint')?.remove();
+  const hintTimer = setTimeout(dropHint, 4800);   // after its fade-out (CSS), or straight away under reduced motion
+  const detachScrub = song.coverQuality === 'large'
+    ? attachDiscScrub({
+        screen: el, surface: coverBox, rotor: el.querySelector('.disc-reveal'),
+        mode: 'slide', duration: song.duration, songId: id,
+        onGrab: () => { coverBox.classList.add('is-disc-out'); dropHint(); },
+        onRelease: () => coverBox.classList.remove('is-disc-out'),
+      })
+    : attachDiscScrub({
+        screen: el, surface: el.querySelector('.vinyl-label'), rotor: el.querySelector('.vinyl-label'),
+        mode: 'angle', duration: song.duration, songId: id, onGrab: dropHint,
+      });
+  el._cleanup = () => { cancelAnimationFrame(raf); unsub(); ro.disconnect(); detachScrub(); clearTimeout(hintTimer); };
 
   if (REDUCED || !window.gsap) return;
   const tl = gsap.timeline();
