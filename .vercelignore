@@ -1,0 +1,6 @@
+# Ship only the static site.
+/*
+!index.html
+!assets
+!css
+!js
