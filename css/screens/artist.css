@@ -10,15 +10,16 @@
 
 /* L-shaped hint wrapping the photo corner */
 .hint { position: absolute !important; top: 36px; right: 0; width: 100%; height: 0; margin: 0; pointer-events: none; color: rgba(255, 255, 255, .45); font-size: 14px; }
-.hint-a { position: absolute; right: 82px; top: 0; animation: hint-pulse 2.4s ease-in-out infinite; }
-.hint-b { position: absolute; right: 64px; top: 20px; transform-origin: right top; transform: rotate(90deg) translateX(100%); animation: hint-pulse 2.4s ease-in-out infinite .3s; white-space: nowrap; }
+.hint { --photo-edge: calc((100cqw - min(251px, 61cqw)) / 2); }
+/* Anchored to the photo's right edge so the L keeps hugging the corner at every width. */
+.hint-a { position: absolute; right: calc(var(--photo-edge) + 1.5px); top: 0; animation: hint-pulse 2.4s ease-in-out infinite; }
+.hint-b { position: absolute; right: calc(var(--photo-edge) - 16.5px); top: 20px; transform-origin: right top; transform: rotate(90deg) translateX(100%); animation: hint-pulse 2.4s ease-in-out infinite .3s; white-space: nowrap; }
 @keyframes hint-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; color: #fff; } }
 
 .photo-wrap { width: min(251px, 61cqw); margin: 55px auto 0; aspect-ratio: 1; }
 .artist-photo { position: relative; z-index: 2; display: block; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .9); transition: transform .2s var(--ease-out); }
 .artist-photo img { width: 100%; height: 100%; object-fit: cover; }
 .artist-photo:active { transform: scale(.97); }
-.screen-artist.is-bio .artist-photo { cursor: default; }
 
 .vinyl { position: absolute; z-index: 1; width: 73%; aspect-ratio: 1; top: 50%; right: 0; transform: translate(50%, -50%); margin-top: 0; }
 .vinyl { top: 13.5%; right: -36.5%; transform: none; }
@@ -26,6 +27,8 @@
 /* In bio mode the record is the control: turn it to reveal the card. */
 .vinyl { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .vinyl:active { cursor: grabbing; }
+.screen-artist.is-bio .photo-wrap { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.screen-artist.is-bio .artist-photo { cursor: grab; }
 .vinyl-arrow { pointer-events: none; }
 .vinyl-disc { will-change: transform; }
 

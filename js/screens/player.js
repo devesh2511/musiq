@@ -24,8 +24,10 @@ function takeHint(key) {
   } catch { /* private mode: show it */ }
   return true;
 }
-const hintEl = text => h('div', { class: 'disc-hint', 'aria-hidden': 'true' },
-  h('span', { class: 'disc-hint-arrow', html: icons.curvedArrow }), text);
+// A short label for when the cover shrinks on short screens, so the pill never hides the art.
+const hintEl = (text, short) => h('div', { class: 'disc-hint', 'aria-hidden': 'true' },
+  h('span', { class: 'disc-hint-arrow', html: icons.curvedArrow }),
+  h('span', { class: 'disc-hint-long' }, text), h('span', { class: 'disc-hint-short' }, short));
 
 const HIRES = 200;   // px: covers at least this wide fill the poster; smaller ones get the framed treatment
 
@@ -49,7 +51,7 @@ export function render([id]) {
     h('div', { class: 'vinyl-label', role: 'button', tabindex: '-1', 'aria-label': 'Show poster', html: vinylSVG({ label: song.cover, size: 301 }) }));
   const cover = h('div', { class: `ticket-cover${song.coverQuality === 'large' ? ' is-hires' : ''}` }, poster, record);
 
-  if (takeHint(POSTER_HINT)) cover.append(hintEl('Tap the cover to spin the record'));
+  if (takeHint(POSTER_HINT)) cover.append(hintEl('Tap the cover to spin the record', 'Tap to spin'));
 
   const pencil = h('button', { type: 'button', class: 'icon-btn pencil-btn', 'aria-label': 'Edit cover art', html: icons.pencil });
   onTap(pencil, () => {
@@ -209,7 +211,7 @@ export function enter(el) {
     if (!on) return;
     dropHint();
     if (takeHint(DISC_HINT)) {
-      coverBox.append(hintEl('Spin the record to skip ahead'));
+      coverBox.append(hintEl('Spin the record to skip ahead', 'Spin to skip'));
       clearTimeout(hintTimer);
       hintTimer = setTimeout(dropHint, 4800);   // after its fade-out (CSS), or straight away under reduced motion
     }

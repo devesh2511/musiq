@@ -68,10 +68,27 @@
 .tool svg { width: 44px; height: 44px; stroke-width: 1.45; }
 .pen-tray { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
 .pen-tray[hidden] { display: none; }
-.pen-swatch {
-  width: 30px; height: 30px; border-radius: 50%;
+.pen-tray { align-items: center; gap: 8px; }
+/* 44px tap target around a 30px swatch */
+.pen-swatch { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+.pen-swatch::before {
+  content: ''; width: 30px; height: 30px; border-radius: 50%;
   background: var(--pen);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25);
   transition: transform .2s var(--ease-out), box-shadow .2s;
 }
-.pen-swatch[aria-pressed="true"] { transform: scale(1.15); box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--pen); }
+.pen-swatch[aria-pressed="true"]::before { transform: scale(1.15); box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--pen); }
+.pen-swatch:focus-visible { outline: 2px solid var(--mint); outline-offset: 0; }
+.pen-undo {
+  width: 44px; height: 44px; margin-left: 10px; display: grid; place-items: center;
+  border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .08);
+  transition: opacity .2s, transform .15s var(--ease-out);
+}
+.pen-undo svg { width: 22px; height: 22px; }
+.pen-undo:active:not(:disabled) { transform: scale(.9); }
+.pen-undo:disabled { opacity: .3; }
+.editor-tint, .filter-thumb .editor-tint {
+  position: absolute; inset: 0; pointer-events: none;
+  mix-blend-mode: multiply; transition: background-color .45s ease;
+}
+.filter-thumb { position: relative; }

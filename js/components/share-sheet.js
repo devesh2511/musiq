@@ -76,7 +76,7 @@ export function openShareSheet({ context } = {}) {
   root.append(scrim, sheet);
   document.getElementById('app').classList.add('is-behind-sheet');
   nodes = { scrim, sheet };
-  openOverlay(closeShareSheet);
+  openOverlay(closeShareSheet, { focus: input });
   if (!REDUCED && window.gsap) {
     gsap.from(list.children, { y: 14, opacity: 0, duration: .35, stagger: .04, delay: .12, ease: 'power2.out' });
   }

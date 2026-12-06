@@ -94,3 +94,7 @@
 .nav-btn svg { width: 46px; height: 46px; }
 .nav-btn:active { transform: scale(.92); }
 .nav-btn.is-active svg { filter: drop-shadow(0 0 10px rgba(255, 255, 255, .35)); }
+/* The mint flash covers the whole row (cover and + included), not just the text area. */
+.song-row:has(.song-main.is-pressed) { background: var(--mint); box-shadow: var(--glow-mint); }
+.song-row:has(.song-main.is-pressed) .song-main { box-shadow: none; }
+.banner-explore::after { content: ''; position: absolute; inset: -10px -8px; }   /* 44px+ tap target */

@@ -4,11 +4,29 @@
 let active = null;        // close callback of the open overlay
 let afterBack = null;     // runs once the overlay's history entry has been popped
 
-export function openOverlay(close) {
+let opener = null;        // element that had keyboard focus when the overlay opened
+
+// `focus`: element to move keyboard focus into. Only done for keyboard users, so a tap
+// on a phone never pops the on-screen keyboard; focus goes back to the opener on close.
+export function openOverlay(close, { focus = null } = {}) {
   if (active) dismissActive();
   active = close;
+  const el = document.activeElement;
+  opener = el && el !== document.body && el.matches(':focus-visible') ? el : null;
+  if (opener && focus) requestAnimationFrame(() => focus.focus({ preventScroll: true }));
   history.pushState({ overlay: true }, '');
 }
+
+function restoreFocus() {
+  const el = opener;
+  opener = null;
+  if (el?.isConnected) el.focus({ preventScroll: true });
+}
+
+// Esc closes whatever overlay is open (drawer, share sheet, artist bio).
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && active) { e.preventDefault(); closeOverlay(); }
+});
 
 export function hasOverlay() {
   return active !== null;
@@ -20,6 +38,7 @@ export function closeOverlay(then) {
   const fn = active;
   active = null;
   fn?.();
+  restoreFocus();
   if (history.state && history.state.overlay) {
     afterBack = then || null;
     history.back();
@@ -32,6 +51,7 @@ function dismissActive() {
   const fn = active;
   active = null;
   fn?.();
+  restoreFocus();
 }
 
 window.addEventListener('popstate', () => {

@@ -57,7 +57,7 @@ export function render([id]) {
       h('span', { class: 'hint-a' }, 'Click profile'), ' ', h('span', { class: 'hint-b' }, 'to know more')),
     h('div', { class: 'photo-wrap' },
       h('div', { class: 'vinyl', 'aria-hidden': 'true' },
-        h('div', { class: 'vinyl-disc', html: vinylSVG({ size: 184 }) }),
+        h('div', { class: 'vinyl-disc', html: vinylSVG({ size: 184, bright: true }) }),
         h('span', { class: 'vinyl-arrow', html: icons.curvedArrow })),
       h('span', { class: 'spin-hint', 'aria-hidden': 'true' }, 'Spin the record'),
       photo,
@@ -151,16 +151,24 @@ export function enter(el) {
     if (p >= AUTO_COMPLETE) complete();
   };
 
+  // The photo covers half the record, so while the bio is open the whole photo + record area
+  // turns it (angles are measured around the record's centre).
+  let justSpun = false;     // a drag that ended on the photo must not count as a tap on it
   const detachSpin = attachSpin({
-    surface: q('.vinyl'), rotor: vinylDisc,
+    surface: q('.photo-wrap'), rotor: vinylDisc,
+    guard: () => open,
     onGrab: () => {
+      justSpun = true;
       // A fast finger never fights the intro: jump to where the record waits.
       if (intro?.isActive()) { intro.kill(); tl.time(SPIN_AT); }
     },
     onTurn: turn,
   });
+  // Cleared on the next press (not on a timer): on touch the drag's trailing click can arrive late.
+  q('.photo-wrap').addEventListener('pointerdown', () => { justSpun = false; }, true);
 
   const openBio = () => {
+    if (justSpun) return;
     if (open) { complete(); return; }      // tapping the photo again (or Enter) finishes the reveal
     open = true;
     reset();

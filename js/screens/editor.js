@@ -7,11 +7,14 @@ import * as icons from '../components/icons.js';
 
 export const name = 'editor';
 
+// A tint washed over the art (multiply) keeps the drawing's own colours, as in the design;
+// hue-rotate would shift every stroke too.
 export const FILTERS = {
-  warm: 'sepia(.6) hue-rotate(-45deg) saturate(2.4) brightness(.88)',
-  mono: 'grayscale(1) brightness(.82)',
-  violet: 'sepia(.4) hue-rotate(-85deg) saturate(.85) brightness(.82)',
+  warm: { css: 'saturate(1.1) brightness(.97)', tint: '#f2a7a0' },
+  mono: { css: 'grayscale(1) brightness(.82)', tint: null },
+  violet: { css: 'saturate(.9) brightness(.95)', tint: '#b9a0bf' },
 };
+const tintStyle = tint => ({ background: tint || 'transparent' });
 
 export const PENS = { mint: '#5BFFB8', white: '#FFFFFF', magenta: '#D600C7' };
 
@@ -27,22 +30,25 @@ export function render([id]) {
   const song = getSong(id);
   if (!song || song.coverQuality !== 'large') return null;
 
-  const thumbs = Object.entries(FILTERS).map(([key, css]) =>
+  const thumbs = Object.entries(FILTERS).map(([key, f]) =>
     h('button', { type: 'button', class: 'filter-thumb', 'aria-pressed': 'false', 'aria-label': `${key} filter`, dataset: { filter: key } },
-      h('img', { src: song.cover, alt: '', style: { filter: css } })));
+      h('img', { src: song.cover, alt: '', style: { filter: f.css } }),
+      h('span', { class: 'editor-tint', style: tintStyle(f.tint) })));
 
   return h('section', { class: 'screen screen-editor', dataset: { screen: 'editor', songId: song.id } },
     h('header', { class: 'topbar editor-topbar' }, backButton()),
     h('div', { class: 'editor-body' },
       h('div', { class: 'editor-stage' },
         h('img', { class: 'editor-img', src: song.cover, alt: `${song.title} cover art`, draggable: 'false' }),
+        h('span', { class: 'editor-tint' }),
         h('canvas', { class: 'draw-layer', 'aria-label': 'Drawing layer' })),
       h('div', { class: 'filter-tray', hidden: true }, thumbs),
       h('div', { class: 'pen-tray', hidden: true, role: 'group', 'aria-label': 'Pen colour' },
         Object.entries(PENS).map(([key, hex], i) => h('button', {
           type: 'button', class: 'pen-swatch', 'aria-pressed': String(i === 0), 'aria-label': `${key} pen`,
           dataset: { color: key }, style: { '--pen': hex },
-        }))),
+        })),
+        h('button', { type: 'button', class: 'pen-undo', 'aria-label': 'Undo last stroke', disabled: true, html: icons.undo })),
       h('div', { class: 'toolbar', role: 'toolbar', 'aria-label': 'Cover tools' },
         TOOLS.map(t => h('button', {
           type: 'button', class: 'tool', 'aria-label': t.label, dataset: { tool: t.tool },
@@ -55,8 +61,9 @@ export function render([id]) {
 // Local (unscaled) size of a CSS pixel on screen; the phone frame may be scaled on desktop.
 const scaleOf = el => el.getBoundingClientRect().width / el.offsetWidth || 1;
 
-function setupCanvas(stage, canvas, pen) {
+function setupCanvas(stage, canvas, pen, onHistory = () => {}) {
   const ctx = canvas.getContext('2d');
+  const history = [];   // a snapshot before each stroke, for undo
   const size = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const w = Math.round(canvas.offsetWidth * dpr), hgt = Math.round(canvas.offsetHeight * dpr);
@@ -69,6 +76,7 @@ function setupCanvas(stage, canvas, pen) {
     }
     canvas.width = w; canvas.height = hgt;
     if (keep) ctx.drawImage(keep, 0, 0, w, hgt);
+    history.length = 0; onHistory(0);   // snapshots no longer match the new canvas size
   };
   const ro = new ResizeObserver(size);
   ro.observe(canvas);
@@ -81,6 +89,9 @@ function setupCanvas(stage, canvas, pen) {
   };
   canvas.addEventListener('pointerdown', e => {
     if (!stage.classList.contains('is-drawing')) return;
+    history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (history.length > 8) history.shift();   // full-size snapshots are big; keep a short undo
+    onHistory(history.length);
     drawing = true; last = point(e);
     canvas.setPointerCapture(e.pointerId);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -101,7 +112,12 @@ function setupCanvas(stage, canvas, pen) {
   const end = () => { drawing = false; last = null; };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
-  return () => ro.disconnect();
+  const undo = () => {
+    const snap = history.pop();
+    if (snap) ctx.putImageData(snap, 0, 0);
+    onHistory(history.length);
+  };
+  return { undo, cleanup: () => ro.disconnect() };
 }
 
 function addTextLayer(stage) {
@@ -145,10 +161,13 @@ export function enter(el) {
   const tray = el.querySelector('.filter-tray');
   const tool = t => el.querySelector(`.tool[data-tool="${t}"]`);
   const penTray = el.querySelector('.pen-tray');
+  const tint = el.querySelector('.editor-stage .editor-tint');
   let filter = null;
   let penColor = PENS.mint;
 
-  const cleanupCanvas = setupCanvas(stage, el.querySelector('.draw-layer'), () => penColor);
+  const undoBtn = el.querySelector('.pen-undo');
+  const canvasApi = setupCanvas(stage, el.querySelector('.draw-layer'), () => penColor, n => { undoBtn.disabled = n === 0; });
+  undoBtn.addEventListener('click', () => { canvasApi.undo(); haptic(8); });
   el.querySelectorAll('.pen-swatch').forEach(b => b.addEventListener('click', () => {
     penColor = PENS[b.dataset.color];
     el.querySelectorAll('.pen-swatch').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
@@ -157,32 +176,42 @@ export function enter(el) {
 
   const setFilter = key => {
     filter = filter === key ? null : key;
-    img.style.filter = filter ? FILTERS[filter] : '';
+    img.style.filter = filter ? FILTERS[filter].css : '';
+    Object.assign(tint.style, tintStyle(filter && FILTERS[filter].tint));
     el.querySelectorAll('.filter-thumb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
     haptic(8);
   };
   el.querySelectorAll('.filter-thumb').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.filter)));
 
-  tool('filters').addEventListener('click', () => {
-    const open = tray.hidden;
+  // One tray at a time: with both open, short phones scroll the back arrow off screen.
+  const setDrawing = on => {
+    stage.classList.toggle('is-drawing', on);
+    tool('pencil').setAttribute('aria-pressed', String(on));
+    penTray.hidden = !on;
+  };
+  const setFilterTray = open => {
     tray.hidden = !open;
     tool('filters').setAttribute('aria-pressed', String(open));
+  };
+  tool('filters').addEventListener('click', () => {
+    const open = tray.hidden;
+    setFilterTray(open);
+    if (open) setDrawing(false);
     if (open && !REDUCED && window.gsap) {
       gsap.fromTo(tray.children, { y: 36, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .45, stagger: .06, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
     }
   });
   tool('pencil').addEventListener('click', () => {
     const on = !stage.classList.contains('is-drawing');
-    stage.classList.toggle('is-drawing', on);
-    tool('pencil').setAttribute('aria-pressed', String(on));
-    penTray.hidden = !on;
-    if (on && !REDUCED && window.gsap) gsap.from(penTray.children, { scale: 0, duration: .35, stagger: .05, ease: 'back.out(2.5)', clearProps: 'transform' });
+    setDrawing(on);
+    if (on) setFilterTray(false);
+    if (on && !REDUCED && window.gsap) gsap.from(penTray.querySelectorAll('.pen-swatch'), { scale: 0, duration: .35, stagger: .05, ease: 'back.out(2.5)', clearProps: 'transform' });
   });
   tool('text').addEventListener('click', () => addTextLayer(stage));
   tool('save').addEventListener('click', () => { haptic(15); toast('Saved to your designs'); });
   tool('layout').addEventListener('click', () => comingSoon('Layouts'));
 
-  el._cleanup = cleanupCanvas;
+  el._cleanup = canvasApi.cleanup;
 
   if (REDUCED || !window.gsap) return;
   gsap.timeline()

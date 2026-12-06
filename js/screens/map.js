@@ -47,9 +47,10 @@ export function render([state]) {
   return screen;
 }
 
-export function enter(el) {
+export function enter(el, dir) {
   el._ready.then(() => {
-    if (REDUCED || !window.gsap || !el.isConnected) return;
+    // Coming back from an artist card, the map is already known: skip the 2s draw-in.
+    if (REDUCED || dir === 'back' || !window.gsap || !el.isConnected) return;
     const path = el.querySelector('.state-shape');
     const len = path.getTotalLength();
     gsap.timeline()

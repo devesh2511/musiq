@@ -1,4 +1,5 @@
 import { h, onTap } from '../lib/dom.js';
+import { keepTail } from '../lib/format.js';
 import { go } from '../router.js';
 import { REDUCED } from '../lib/motion.js';
 import { takeRect, growFrom } from '../lib/from-rect.js';
@@ -27,7 +28,7 @@ export function render([id]) {
   return h('section', { class: 'screen screen-playlist', dataset: { screen: 'playlist' } },
     h('header', { class: 'topbar pl-topbar' }, backButton(), h('h1', { class: 'pl-title' }, pl.title)),
     cover,
-    h('p', { class: 'pl-caption' }, pl.caption),
+    h('p', { class: 'pl-caption' }, keepTail(pl.caption)),
     h('ul', { class: 'song-list pl-tracks' }, pl.tracks.map(t => songRow(getSong(t), { queue: pl.tracks }))),
   );
 }

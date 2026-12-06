@@ -1,4 +1,5 @@
 import { h, onTap } from '../lib/dom.js';
+import { keepTail } from '../lib/format.js';
 import { go } from '../router.js';
 import { REDUCED } from '../lib/motion.js';
 import { storeRect } from '../lib/from-rect.js';
@@ -17,7 +18,7 @@ export function render([genre]) {
         const pl = PLAYLISTS[id];
         const card = h('button', { type: 'button', class: 'pl-card', dataset: { id }, 'aria-label': `${pl.title}: ${pl.caption}` },
           h('span', { class: 'pl-card-cover' }, h('img', { src: pl.cover, alt: '', loading: 'lazy' })),
-          h('span', { class: 'pl-card-caption' }, pl.caption));
+          h('span', { class: 'pl-card-caption' }, keepTail(pl.caption)));
         onTap(card, () => { storeRect(card.querySelector('.pl-card-cover')); go(`playlist/${id}`); }, { flash: false });
         return h('li', {}, card);
       })),

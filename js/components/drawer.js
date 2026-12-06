@@ -31,7 +31,7 @@ export function openDrawer() {
   root.append(scrim, panel);
   nodes = { scrim, panel };
   document.getElementById('app').classList.add('is-behind-drawer');
-  openOverlay(closeDrawer);
+  openOverlay(closeDrawer, { focus: panel.querySelector('.drawer-item') });
 }
 
 export function closeDrawer() {

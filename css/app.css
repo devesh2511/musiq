@@ -107,6 +107,7 @@ svg { display: block; }
 .icon-btn:active { transform: scale(.92); }
 
 .back-btn {
+  flex: none;   /* never squeezed by a search field beside it */
   display: grid; place-items: center;
   width: 44px; height: 44px;
   color: var(--text);
@@ -212,6 +213,13 @@ svg { display: block; }
   transition: opacity .22s var(--ease-out), transform .3s var(--ease-out);
 }
 .toast.is-in { opacity: 1; transform: none; }
+/* Screens whose main action sits at the bottom: show toasts under the top bar instead of over the action. */
+#phone:has(.screen-editor) #toast-root,
+#phone:has(.screen-communities) #toast-root { top: calc(64px + env(safe-area-inset-top)); bottom: auto; }
+#phone:has(.screen-editor) .toast:not(.is-in),
+#phone:has(.screen-communities) .toast:not(.is-in) { transform: translateY(-14px) scale(.96); }
+/* Search: below the search bar, above "Explore Genres", so it never covers the Spin button. */
+#phone:has(.screen-search) #toast-root { top: calc(124px + env(safe-area-inset-top)); bottom: auto; }
 .toast.is-out { opacity: 0; transform: translateY(8px); transition-duration: .18s; }
 
 /* ---------- Now-playing island (sound toggle) ---------- */
@@ -249,3 +257,16 @@ svg { display: block; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   .eq i { animation: none; transform: scaleY(.6); }
 }
+
+/* Search fields: an on-palette clear (×) button instead of Chromium's blue one. */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; margin-left: 6px; cursor: pointer;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-3.3 6.3L12 10.6l3.3-3.3 1.4 1.4-3.3 3.3 3.3 3.3-1.4 1.4-3.3-3.3-3.3 3.3-1.4-1.4 3.3-3.3-3.3-3.3z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22zm-3.3 6.3L12 10.6l3.3-3.3 1.4 1.4-3.3 3.3 3.3 3.3-1.4 1.4-3.3-3.3-3.3 3.3-1.4-1.4 3.3-3.3-3.3-3.3z' fill='%23000'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: .6;
+}
+
+/* The sound pill is small by design; give it a 44px-tall invisible hit area. */
+#sound-toggle::after { content: ''; position: absolute; inset: -11px -6px; }

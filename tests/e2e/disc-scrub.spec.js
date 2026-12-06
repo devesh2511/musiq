@@ -167,11 +167,11 @@ test.describe('hint', () => {
   test('poster hint, then record hint, once per session', async ({ page }) => {
     await page.goto('/#player/maushi');
     await expect(page.locator('.disc-hint')).toBeVisible();
-    await expect(page.locator('.disc-hint')).toHaveText('Tap the cover to spin the record');
+    await expect(page.locator('.disc-hint .disc-hint-long')).toHaveText('Tap the cover to spin the record');
     await page.waitForTimeout(1300);
     await expect(page.locator('.disc-hint')).toHaveCSS('opacity', '1');   // reduced motion still shows it
     await showRecord(page);
-    await expect(page.locator('.disc-hint')).toHaveText('Spin the record to skip ahead');
+    await expect(page.locator('.disc-hint .disc-hint-long')).toHaveText('Spin the record to skip ahead');
     await page.goto('/#player/shor');
     await expect(page.locator('[data-song-id="shor"]')).toBeVisible();
     await expect(page.locator('.disc-hint')).toHaveCount(0);

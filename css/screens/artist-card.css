@@ -1,5 +1,5 @@
-.screen-artist-card { background: var(--hero-gradient); overflow: hidden; }
-.card-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; padding-bottom: 8%; }
+.screen-artist-card { background: linear-gradient(180deg, var(--magenta) 8%, #000 100%); overflow: hidden; }
+.card-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; padding-bottom: 24%; }
 .artist-card {
   width: min(289px, 70cqw);
   display: flex; flex-direction: column; align-items: center;
